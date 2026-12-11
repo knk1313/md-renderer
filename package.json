@@ -1,0 +1,35 @@
+{
+  "name": "md-renderer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Markdown の原稿を、テーマの部品で組んだ1ファイルの HTML にする。plain-ui はテーマの1つとして差し替えられる",
+  "exports": {
+    ".": "./src/index.ts",
+    "./themes/plain-ui": "./src/themes/plain-ui/index.tsx",
+    "./themes/html": "./src/themes/html/index.tsx",
+    "./themes/dads": "./src/themes/dads/index.tsx"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check:build": "node build.mjs --check",
+    "check:types": "tsc --noEmit",
+    "check:deps": "node scripts/check-deps.mjs",
+    "lint": "plain-ui-lint src/themes/plain-ui",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@knk1313/plain-ui": "0.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,18 @@
+/*
+ * plain-ui のテーマの CSS の入り口。build.mjs が Tailwind で build/plain-ui.css にし、render.mjs に埋め込む。
+ * plain-ui の tokens.css は、build.mjs が次の2行を除いた写し（build/tokens.css）を作って読む。
+ * - 書体のパッケージの読み込み：1ファイルの HTML では書体のファイルを置けないので、page.html で Google Fonts から読む
+ * - すべての部品を読ませる @source：使う部品のクラスだけを出し、CSS を小さくするため、下で使う部品だけを読ませる
+ */
+@import "tailwindcss" source(none);
+@import "../../../build/tokens.css";
+
+/* このフォルダー（index.tsx と page.html）のクラスと、使う部品のクラスだけを読む */
+@source "./";
+@source "../../../node_modules/@knk1313/plain-ui/dist/components/{badge,banner,card,separator,table,text-link}";
+@source "../../../node_modules/@knk1313/plain-ui/dist/lib";
+
+/* Google Fonts の書体の名前（Noto Sans JP）を、plain-ui の書体の名前のあとに足す */
+@theme {
+  --font-sans: "Noto Sans JP Variable", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+}
