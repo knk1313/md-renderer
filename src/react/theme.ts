@@ -7,8 +7,14 @@ import type { CalloutKind } from "../core/ast.js";
 type Children = { children: ReactNode };
 
 export interface Components {
-  /** 文書全体。header、目次、節の前の本文、節の並びを受け取って置く */
-  Layout: ComponentType<{ header: ReactNode; toc?: ReactNode; preamble?: ReactNode; children: ReactNode }>;
+  /** 文書全体。header、目次、節の前の本文、節の並び、最後の注記を受け取って置く */
+  Layout: ComponentType<{
+    header: ReactNode;
+    toc?: ReactNode;
+    preamble?: ReactNode;
+    footer?: ReactNode;
+    children: ReactNode;
+  }>;
   /** 題、リード文、作成日などのメタ情報 */
   Header: ComponentType<{ title: ReactNode; lead?: ReactNode; meta: string }>;
   /** 目次。label は記法を外した文字列 */

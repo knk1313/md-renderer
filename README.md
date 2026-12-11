@@ -55,8 +55,10 @@ md-renderer/
 ```bash
 npm ci
 npm run build          # dist/render.mjs を作る
-node dist/render.mjs 原稿.md 出力.html [--date YYYY-MM-DD] [--theme plain-ui|html|dads]
+node dist/render.mjs 原稿.md 出力.html [--date YYYY-MM-DD] [--theme plain-ui|html|dads] [--footer 文]
 ```
+
+`--footer`には、ページの最後に置く注記を渡す。行内の記法（太字、リンクなど）を書ける。
 
 スキルなどに置くときは、書き出し先を渡す。`render.mjs`は1ファイルで動き、ほかのファイルを読まない。先頭の行に、作ったmd-rendererの版（`package.json`の`version`）を書く。
 

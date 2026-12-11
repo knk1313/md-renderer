@@ -17,7 +17,7 @@ const CALLOUT = {
 } as const satisfies Record<CalloutKind, { label: string; className: string }>;
 
 const components: Components = {
-  Layout: ({ header, toc, preamble, children }) => (
+  Layout: ({ header, toc, preamble, footer, children }) => (
     <div className={toc ? "layout" : "layout layout--single"}>
       {header}
       {toc}
@@ -25,6 +25,11 @@ const components: Components = {
         {preamble && <section>{preamble}</section>}
         {children}
       </main>
+      {footer && (
+        <footer className="page">
+          <p>{footer}</p>
+        </footer>
+      )}
     </div>
   ),
   Header: ({ title, lead, meta }) => (

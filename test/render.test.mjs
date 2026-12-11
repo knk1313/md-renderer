@@ -251,6 +251,21 @@ describe("原稿の読み方", () => {
   });
 });
 
+describe("ページの最後の注記（--footer）", () => {
+  const md = "# 題\n\n## 結論\n\n- a\n";
+  const footer = "括弧は根拠の場所を示します。**原文**で確かめてください。";
+
+  test("指定しなければ置かない", () => {
+    assert.ok(!render(md, "--theme", "dads").includes("<footer"));
+  });
+
+  test("どのテーマでも、行内の記法を読んでページの最後に置く", () => {
+    assert.ok(render(md, "--theme", "dads", "--footer", footer).includes('<footer class="page"><p>括弧は根拠の場所を示します。<strong>原文</strong>で確かめてください。</p></footer>'));
+    assert.ok(render(md, "--theme", "html", "--footer", footer).includes("<footer><p><small>括弧は根拠の場所を示します。<strong>原文</strong>"));
+    assert.match(render(md, "--footer", footer), /<footer><p class="text-xs text-muted-foreground">括弧は根拠の場所を示します。<strong[^>]*>原文<\/strong>/);
+  });
+});
+
 describe("コマンド", () => {
   test("知らないテーマは終了コード2", () => {
     assert.throws(() => render("# 題\n", "--theme", "none"), (e) => e.status === 2);

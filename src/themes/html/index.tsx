@@ -14,13 +14,22 @@ const LABELS = {
 } as const;
 
 const components: Components = {
-  Layout: ({ header, toc, preamble, children }) => (
-    <main>
-      {header}
-      {toc}
-      {preamble}
-      {children}
-    </main>
+  Layout: ({ header, toc, preamble, footer, children }) => (
+    <>
+      <main>
+        {header}
+        {toc}
+        {preamble}
+        {children}
+      </main>
+      {footer && (
+        <footer>
+          <p>
+            <small>{footer}</small>
+          </p>
+        </footer>
+      )}
+    </>
   ),
   Header: ({ title, lead, meta }) => (
     <header>

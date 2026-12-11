@@ -126,7 +126,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
   return blocks.map((block, k) => <BlockView key={k} block={block} />);
 }
 
-export function DocumentView({ doc, date }: { doc: Doc; date: string }) {
+export function DocumentView({ doc, date, footer }: { doc: Doc; date: string; footer?: string }) {
   const c = useComponents();
   const meta = `作成日：${date}` + (doc.sourceCount ? `　出典：${doc.sourceCount}件` : "");
   return (
@@ -145,6 +145,7 @@ export function DocumentView({ doc, date }: { doc: Doc; date: string }) {
         ) : undefined
       }
       preamble={doc.preamble.length ? <Blocks blocks={doc.preamble} /> : undefined}
+      footer={footer ? <Inline text={footer} /> : undefined}
     >
       {doc.sections.map((s) => (
         <c.Section key={s.id} id={s.id} title={<Inline text={s.title} />}>

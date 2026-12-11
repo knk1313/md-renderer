@@ -32,12 +32,18 @@ const BANNER_VARIANT = {
 } as const satisfies Record<CalloutKind, string>;
 
 const components: Components = {
-  Layout: ({ header, toc, preamble, children }) => (
+  Layout: ({ header, toc, preamble, footer, children }) => (
     <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-6">
       {header}
       {toc}
       {preamble && <div className="space-y-4">{preamble}</div>}
       {children}
+      {/* 12px は注釈とメタ情報だけに使う */}
+      {footer && (
+        <footer>
+          <p className="text-xs text-muted-foreground">{footer}</p>
+        </footer>
+      )}
     </main>
   ),
 
