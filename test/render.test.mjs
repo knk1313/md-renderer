@@ -287,6 +287,20 @@ describe("原稿の読み方", () => {
     assert.ok(out.includes("<code>1.a\n2.b</code>"));
   });
 
+  test("段落の直後の行の案内のコメントと区切り線を、本文に出さない", () => {
+    const out = render("# 題\n\n## 節\n\n段落1\n<!-- 案内\n2行目 -->\n段落2\n---\n段落3\n***\n", "--theme", "html");
+    assert.ok(out.includes("</h2><p>段落1</p><p>段落2</p><hr/><p>段落3</p><hr/></section>"));
+  });
+
+  test("表の区切りの行は、ハイフンの数や位置の指定に関わらず、データの行にしない", () => {
+    for (const rule of ["|-|-|", "| -- | -: |", "|:-:|:-:|", "|---|---"]) {
+      const out = render(`# 題\n\n## 節\n\n| a | b |\n${rule}\n| x | 1 |\n`, "--theme", "html");
+      assert.match(out, /<tbody><tr><td>x<\/td><td[^>]*>1<\/td><\/tr><\/tbody>/, rule);
+    }
+    const noRule = render("# 題\n\n## 節\n\n| a | b |\n| - | 1 |\n", "--theme", "html");
+    assert.match(noRule, /<tbody><tr><td>-<\/td><td[^>]*>1<\/td><\/tr><\/tbody>/);
+  });
+
   test("論文外の補足は、それを見出しにした注意書きにする", () => {
     const md = "# 題\n\n## 補足\n\n> 論文外の補足：一般論である。\n";
     assert.ok(render(md, "--theme", "html").includes('<aside role="note"><p><strong>論文外の補足</strong></p><p>一般論である。</p></aside>'));
