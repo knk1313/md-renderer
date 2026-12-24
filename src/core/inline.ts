@@ -3,17 +3,30 @@
 // 出典の番号、太字の順に先に読む。コードとリンクの中身は、ほかの記法として読まない。
 import type { InlineNode } from "./ast.js";
 
+/** リンクの文字。組になった角かっこ（「[2401.01234] 題」）を1段まで含められる */
+export const LINK_TEXT = "(?:\\\\.|[^\\[\\]\\\\]|\\[(?:\\\\.|[^\\[\\]\\\\])*\\])+";
+/** リンク先の、`https://` などに続く部分。組になった丸かっこ（「/Tree_(data_structure)」）を1段まで含められる */
+export const LINK_REST = "(?:[^()\\s]|\\([^()\\s]*\\))+";
+// 裸の URL の文字。組になっていない「)」と、日本語の括弧や句読点で終わる
+const URL_CHAR = "[^\\s<>()（）「」『』〔〕、。]";
+
 const PATTERN = new RegExp(
   [
     "`(?<code>[^`]+)`",
-    "\\[(?<linkText>[^\\]]+)\\]\\((?<linkHref>https?://[^)\\s]+|#[^)\\s]+)\\)",
-    "(?<url>https?://[^\\s<>）」』、。]+)",
+    `\\[(?<linkText>${LINK_TEXT})\\]\\((?<linkHref>(?:https?://|#)${LINK_REST})\\)`,
+    // 文の終わりの「.」「,」などは、URL に含めない
+    `(?<url>https?://(?:${URL_CHAR}|\\(${URL_CHAR}*\\))+(?<![.,;:!?'"*_~]))`,
     "〔(?<ref>[^〕]+)〕",
     "\\*\\*(?<bold>.+?)\\*\\*",
   ].join("|"),
   "g",
 );
 const CITE_NUMS = /^\d+(\s*[、,]\s*\d+)*$/;
+
+/** リンクの文字の `\[` `\]` を、角かっこに戻す */
+export function linkLabel(text: string): string {
+  return text.replace(/\\([[\]])/g, "$1");
+}
 
 export function isExternal(href: string): boolean {
   return /^https?:\/\//.test(href);
@@ -29,7 +42,7 @@ export function parseInline(text: string): InlineNode[] {
     if (g.code !== undefined) {
       out.push({ type: "code", text: g.code });
     } else if (g.linkText !== undefined) {
-      out.push({ type: "link", href: g.linkHref, external: isExternal(g.linkHref), text: g.linkText });
+      out.push({ type: "link", href: g.linkHref, external: isExternal(g.linkHref), text: linkLabel(g.linkText) });
     } else if (g.url !== undefined) {
       out.push({ type: "link", href: g.url, external: true, text: g.url });
     } else if (g.ref !== undefined) {
@@ -51,6 +64,6 @@ export function parseInline(text: string): InlineNode[] {
 export function plainText(text: string): string {
   return text
     .replace(/`([^`]+)`/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+    .replace(new RegExp(`\\[(${LINK_TEXT})\\]\\(${LINK_REST}\\)`, "g"), (_, label: string) => linkLabel(label))
     .replace(/\*\*(.+?)\*\*/g, "$1");
 }
