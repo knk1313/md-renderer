@@ -23,7 +23,8 @@ export interface Components {
   Section: ComponentType<{ id: string; title: ReactNode; children: ReactNode }>;
   Heading: ComponentType<{ level: 3 | 4; children: ReactNode }>;
   Paragraph: ComponentType<Children>;
-  List: ComponentType<{ ordered: boolean; children: ReactNode }>;
+  /** start は、番号付きの箇条書きが1から始まらないときの最初の番号 */
+  List: ComponentType<{ ordered: boolean; start?: number; children: ReactNode }>;
   ListItem: ComponentType<Children>;
   CodeBlock: ComponentType<{ code: string }>;
   Separator: ComponentType;
@@ -33,8 +34,8 @@ export interface Components {
   Callout: ComponentType<{ kind: CalloutKind; label?: string; paragraphs: ReactNode[] }>;
   /** 出典の文をそのまま引く。label は「原文」「引用」など */
   Quote: ComponentType<{ label: string; lang?: string; paragraphs: ReactNode[] }>;
-  /** 出典の一覧。id は本文の出典の番号から飛ぶ先 */
-  SourceList: ComponentType<{ items: { id: string; title: ReactNode; rest?: ReactNode }[] }>;
+  /** 出典の一覧。id は本文の出典の番号から飛ぶ先。start は、一覧が空行で分かれたときの続きの番号 */
+  SourceList: ComponentType<{ start?: number; items: { id: string; title: ReactNode; rest?: ReactNode }[] }>;
 
   // 行内
   Link: ComponentType<{ href: string; external: boolean; children: ReactNode }>;

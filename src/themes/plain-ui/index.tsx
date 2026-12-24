@@ -92,12 +92,14 @@ const components: Components = {
   /** 読ませる文章。1行は max-w-prose まで */
   Paragraph: ({ children }) => <p className="max-w-prose text-base leading-relaxed">{children}</p>,
 
-  List: ({ ordered, children }) => {
-    const Tag = ordered ? "ol" : "ul";
-    return (
-      <Tag className={`max-w-prose space-y-1 pl-6 text-base leading-relaxed ${ordered ? "list-decimal" : "list-disc"}`}>
+  List: ({ ordered, start, children }) => {
+    const className = `max-w-prose space-y-1 pl-6 text-base leading-relaxed ${ordered ? "list-decimal" : "list-disc"}`;
+    return ordered ? (
+      <ol className={className} start={start}>
         {children}
-      </Tag>
+      </ol>
+    ) : (
+      <ul className={className}>{children}</ul>
     );
   },
 
@@ -171,8 +173,8 @@ const components: Components = {
   ),
 
   /** WebSearchResults の「見つけたページ」の並べ方（題をリンクにし、その下にサイトの名前を書く）にする */
-  SourceList: ({ items }) => (
-    <ol className="max-w-prose list-decimal space-y-2 pl-6 text-sm leading-relaxed">
+  SourceList: ({ start, items }) => (
+    <ol className="max-w-prose list-decimal space-y-2 pl-6 text-sm leading-relaxed" start={start}>
       {items.map((s) => (
         <li key={s.id} id={s.id} className="min-w-0">
           <p className="break-words">{s.title}</p>
