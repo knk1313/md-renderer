@@ -134,6 +134,32 @@ describe("行内の記法", () => {
     assert.ok(render("# 題\n\n[x](https://example.com/?a=1&b=2)\n").includes('href="https://example.com/?a=1&amp;b=2"'));
   });
 
+  test("角かっこを含む文字と、丸かっこを含む URL のリンク", () => {
+    const wiki = "https://en.wikipedia.org/wiki/Tree_(data_structure)";
+    const out = render(
+      `# [[資料] 題](https://example.com/)\n\n## 本文\n\n[[2401.01234] A Paper](https://arxiv.org/abs/2401.01234)と[木](${wiki})と[\\[1\\] b](https://example.com/b)。\n\n` +
+        `## 出典\n\n1. [[2401.01234] A Paper](https://arxiv.org/abs/2401.01234) — arXiv\n2. [木](${wiki}) — Wikipedia\n`,
+      "--theme",
+      "html",
+    );
+    const paper = '<a href="https://arxiv.org/abs/2401.01234" target="_blank" rel="noopener noreferrer">[2401.01234] A Paper</a>';
+    const tree = `<a href="${wiki}" target="_blank" rel="noopener noreferrer">木</a>`;
+    assert.ok(out.includes("<title>[資料] 題</title>"));
+    assert.ok(out.includes(`<p>${paper}と${tree}と<a href="https://example.com/b" target="_blank" rel="noopener noreferrer">[1] b</a>。</p>`));
+    assert.ok(out.includes(`<li id="src-1">${paper}<br/>arXiv</li><li id="src-2">${tree}<br/>Wikipedia</li>`));
+  });
+
+  test("裸の URL は、文の記号や出典の番号の手前で終わる", () => {
+    const url = "https://example.com/a_(b)";
+    const link = `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+    for (const [before, after] of [["(", ")を見る"], ["", ". Next"], ["", ", and"], ["", "（資料）"]]) {
+      const out = render(`# 題\n\n## 節\n\n${before}${url}${after}\n`, "--theme", "html");
+      assert.ok(out.includes(`<p>${before}${link}${after}</p>`), before + after);
+    }
+    const cited = render(`# 題\n\n## 節\n\n${url}〔1〕\n`, "--theme", "html");
+    assert.ok(cited.includes(`<p>${link}〔<a href="#src-1">1</a>〕</p>`));
+  });
+
   test("根拠の場所", () => {
     assert.ok(render("# 題\n\n本文〔p.5 §3.2〕\n").includes('<span class="text-sm text-muted-foreground">〔p.5 §3.2〕</span>'));
   });

@@ -1,6 +1,7 @@
 // 原稿（Markdown）を、ブロックの並び（ast.ts の Doc）に分ける。React にも UI ライブラリにも依存しない。
 // 行内の記法（太字、リンク、出典の番号など）は、ここでは文字列のまま残し、描くときに inline.ts で読む。
 import type { Block, CalloutKind, Doc, List, ListItem, Section, Source } from "./ast.js";
+import { LINK_REST, LINK_TEXT, linkLabel } from "./inline.js";
 
 const SOURCES_HEADING = "出典";
 const CALLOUTS: Record<string, CalloutKind> = {
@@ -146,10 +147,12 @@ function parseList(lines: string[]): List {
   return root;
 }
 
+const SOURCE_ITEM = new RegExp(`^\\[(${LINK_TEXT})\\]\\((https?://${LINK_REST})\\)\\s*(?:[—–-]+|：|:)?\\s*(.*)$`);
+
 /** 出典の1項目 `[題](URL) — サイトの名前、日付` を、題、URL、残りに分ける */
 function parseSource(num: number, text: string): Source {
-  const m = text.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)\s*(?:[—–-]+|：|:)?\s*(.*)$/);
-  if (m) return { num, title: m[1], url: m[2], rest: m[3] };
+  const m = text.match(SOURCE_ITEM);
+  if (m) return { num, title: linkLabel(m[1]), url: m[2], rest: m[3] };
   return { num, title: text, url: "", rest: "" };
 }
 
