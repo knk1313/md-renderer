@@ -117,9 +117,16 @@ function indentOf(s: string): number {
   return s.replace(/\t/g, "    ").length;
 }
 
+/** 箇条書きの記号（`-`、`3.`）から、番号付きかと最初の番号を決める。空行やコードで分かれた続きの番号を保つため */
+function newList(marker: string): List {
+  const num = parseInt(marker, 10);
+  if (Number.isNaN(num)) return { ordered: false, items: [] };
+  return { ordered: true, items: [], ...(num !== 1 && { start: num }) };
+}
+
 /** 2段までの入れ子に対応した箇条書き */
 function parseList(lines: string[]): List {
-  const root: List = { ordered: false, items: [] };
+  const root = newList(lines[0].match(LIST_ITEM)?.[2] ?? "-");
   const stack: { indent: number; list: List }[] = [];
   let last: ListItem | undefined;
   for (const line of lines) {
@@ -129,12 +136,10 @@ function parseList(lines: string[]): List {
       continue;
     }
     const indent = indentOf(m[1]);
-    const ordered = /^\d/.test(m[2]);
     if (!stack.length) {
-      root.ordered = ordered;
       stack.push({ indent, list: root });
     } else if (indent > stack[stack.length - 1].indent && last) {
-      const child: List = { ordered, items: [] };
+      const child = newList(m[2]);
       last.children.push(child);
       stack.push({ indent, list: child });
     } else {

@@ -239,6 +239,23 @@ describe("原稿の読み方", () => {
     assert.ok(!out.includes("<ol>"));
   });
 
+  test("空行やコードで分かれた番号付きの箇条書きは、書いた番号から続ける", () => {
+    const md = "# 題\n\n## 手順\n\n1. 入れる\n\n```\nnpm ci\n```\n\n2. 動かす\n3. 確かめる\n\n- 記号\n  4. 入れ子\n";
+    const html = render(md, "--theme", "html");
+    assert.ok(html.includes("<ol><li>入れる</li></ol>"));
+    assert.ok(html.includes('<ol start="2"><li>動かす</li><li>確かめる</li></ol>'));
+    assert.ok(html.includes('<ul><li>記号<ol start="4"><li>入れ子</li></ol></li></ul>'));
+    assert.ok(render(md, "--theme", "dads").includes('<ol start="2">'));
+    assert.match(render(md), /<ol class="[^"]*list-decimal[^"]*" start="2"><li>動かす/);
+  });
+
+  test("出典の一覧の番号は、項目の間に空行があっても本文の番号と合う", () => {
+    const md = "# 題\n\n## 結論\n\na〔2〕\n\n## 出典\n\n1. [x](https://example.com/x)\n\n2. [y](https://example.com/y)\n";
+    assert.match(render(md, "--theme", "html"), /<ol start="2"><li id="src-2">/);
+    assert.match(render(md, "--theme", "dads"), /<ol class="sources" start="2"><li id="src-2">/);
+    assert.match(render(md), /<ol class="[^"]*list-decimal[^"]*" start="2"><li id="src-2"/);
+  });
+
   test("コードブロックの中は直さない", () => {
     const out = render("# 題\n\n## コード\n\n```\n1.a\n2.b\n```\n", "--theme", "html");
     assert.ok(out.includes("<code>1.a\n2.b</code>"));

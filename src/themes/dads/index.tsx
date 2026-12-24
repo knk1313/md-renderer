@@ -59,7 +59,7 @@ const components: Components = {
   ),
   Heading: ({ level, children }) => (level === 3 ? <h3>{children}</h3> : <h4>{children}</h4>),
   Paragraph: ({ children }) => <p>{children}</p>,
-  List: ({ ordered, children }) => (ordered ? <ol>{children}</ol> : <ul>{children}</ul>),
+  List: ({ ordered, start, children }) => (ordered ? <ol start={start}>{children}</ol> : <ul>{children}</ul>),
   ListItem: ({ children }) => <li>{children}</li>,
   CodeBlock: ({ code }) => (
     <pre>
@@ -121,8 +121,8 @@ const components: Components = {
       ))}
     </blockquote>
   ),
-  SourceList: ({ items }) => (
-    <ol className="sources">
+  SourceList: ({ start, items }) => (
+    <ol className="sources" start={start}>
       {items.map((s) => (
         <li key={s.id} id={s.id}>
           {s.title}

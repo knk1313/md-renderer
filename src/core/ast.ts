@@ -6,6 +6,8 @@ export type CalloutKind = "note" | "tip" | "important" | "warning" | "caution" |
 
 export interface List {
   ordered: boolean;
+  /** 番号付きの箇条書きの、最初の番号。1のときと番号なしのときは持たない */
+  start?: number;
   items: ListItem[];
 }
 

@@ -55,7 +55,7 @@ export function Inline({ text }: { text: string }) {
 function ListView({ list }: { list: List }) {
   const c = useComponents();
   return (
-    <c.List ordered={list.ordered}>
+    <c.List ordered={list.ordered} start={list.start}>
       {list.items.map((item, k) => (
         <c.ListItem key={k}>
           <Inline text={item.text} />
@@ -106,6 +106,7 @@ function BlockView({ block }: { block: Block }): ReactNode {
     case "sources":
       return (
         <c.SourceList
+          start={block.items[0]?.num > 1 ? block.items[0].num : undefined}
           items={block.items.map((s) => ({
             id: sourceId(s.num),
             title: s.url ? (
