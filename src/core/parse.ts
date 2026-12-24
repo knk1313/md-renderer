@@ -15,7 +15,9 @@ const NUM_CELL =
 const LIST_ITEM = /^(\s*)([-*]|\d+[.)])\s+(.*)$/;
 // 番号のあとに空白がない番号付きの行（`1.読む`、`2．登録する`）。`1.5倍` のような数字の続きは除く
 const LOOSE_OL_ITEM = /^(\s*)(\d+)[.)．）](?![\d\s])(.*)$/;
-const BLOCK_START = /^\s*(#{1,4}\s|>|\||```|[-*]\s|\d+[.)]\s)/;
+const BLOCK_START = /^\s*(#{1,4}\s|>|\||```|[-*]\s|\d+[.)]\s|<!--|(-{3,}|\*{3,})\s*$)/;
+// 表の見出しと本体を区切る行。ハイフンは1つでもよい（GitHub と同じ）
+const TABLE_RULE = /^\s*\|(\s*:?-+:?\s*(\||$))+\s*$/;
 const JA_END = /[　-鿿＀-￯]$/;
 
 /** 日本語の行どうしは空白なしで、英語の行どうしは空白でつなぐ */
@@ -79,7 +81,7 @@ function splitCells(row: string): string[] {
 
 function parseTable(rows: string[]): Block {
   const head = splitCells(rows[0]);
-  const hasRule = rows.length > 1 && /^\s*\|?\s*:?-{3,}/.test(rows[1]);
+  const hasRule = rows.length > 1 && TABLE_RULE.test(rows[1]);
   const body = (hasRule ? rows.slice(2) : rows.slice(1)).map(splitCells);
   // 値がすべて数値の列は、見出しも右寄せにする（1列目は行の見出しなので除く）
   const numeric: number[] = [];
