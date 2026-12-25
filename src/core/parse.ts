@@ -19,6 +19,7 @@ const LOOSE_OL_ITEM = /^(\s*)(\d+)[.)．）](?![\d\s])(.*)$/;
 const BLOCK_START = /^\s*(#{1,4}\s|>|\||```|[-*]\s|\d+[.)]\s|<!--|(-{3,}|\*{3,})\s*$)/;
 // 表の見出しと本体を区切る行。ハイフンは1つでもよい（GitHub と同じ）
 const TABLE_RULE = /^\s*\|(\s*:?-+:?\s*(\||$))+\s*$/;
+const FENCE = "```";
 const JA_END = /[　-鿿＀-￯]$/;
 
 /** 日本語の行どうしは空白なしで、英語の行どうしは空白でつなぐ */
@@ -127,29 +128,62 @@ function newList(marker: string): List {
   return { ordered: true, items: [], ...(num !== 1 && { start: num }) };
 }
 
-/** 2段までの入れ子に対応した箇条書き */
+/** 箇条書きの行でコードブロックが始まるか。記号と同じ行（「- ```bash」）でもよい。1行で閉じる「```a```」は行内のコードとみなす */
+function opensFence(line: string): boolean {
+  const text = line.match(LIST_ITEM)?.[3] ?? line.trim();
+  return text.startsWith(FENCE) && !text.slice(FENCE.length).includes("`");
+}
+
+/** lines[at] で始まるコードブロックを読み、中身と、閉じる行の次の位置を返す。indent 文字までの字下げは取り除く */
+function readFence(lines: string[], at: number, indent: number): { text: string; next: number } {
+  let end = at + 1;
+  while (end < lines.length && !lines[end].trim().startsWith(FENCE)) end++;
+  const lead = new RegExp(`^[ \\t]{0,${indent}}`);
+  return { text: lines.slice(at + 1, end).map((l) => l.replace(lead, "")).join("\n"), next: end + 1 };
+}
+
+/** 2段までの入れ子に対応した箇条書き。項目の中のコードブロックも読む */
 function parseList(lines: string[]): List {
   const root = newList(lines[0].match(LIST_ITEM)?.[2] ?? "-");
   const stack: { indent: number; list: List }[] = [];
   let last: ListItem | undefined;
-  for (const line of lines) {
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
     const m = line.match(LIST_ITEM);
-    if (!m) {
-      if (last) last.text = joinLines([last.text, line.trim()]);
+    const fence = opensFence(line);
+    if (m) {
+      const indent = indentOf(m[1]);
+      if (!stack.length) {
+        stack.push({ indent, list: root });
+      } else if (indent > stack[stack.length - 1].indent && last) {
+        const child = newList(m[2]);
+        last.children.push({ kind: "list", list: child });
+        stack.push({ indent, list: child });
+      } else {
+        while (stack.length > 1 && indent < stack[stack.length - 1].indent) stack.pop();
+      }
+      last = { text: fence ? "" : m[3], children: [] };
+      stack[stack.length - 1].list.items.push(last);
+    } else if (fence) {
+      // コードは、字下げが合う深さの項目に付ける
+      const indent = indentOf(line.match(/^\s*/)?.[0] ?? "");
+      while (stack.length > 1 && indent <= stack[stack.length - 1].indent) stack.pop();
+      last = stack[stack.length - 1].list.items.at(-1);
+    }
+    if (fence) {
+      const { text, next } = readFence(lines, i, line.indexOf(FENCE));
+      last?.children.push({ kind: "code", text });
+      i = next;
       continue;
     }
-    const indent = indentOf(m[1]);
-    if (!stack.length) {
-      stack.push({ indent, list: root });
-    } else if (indent > stack[stack.length - 1].indent && last) {
-      const child = newList(m[2]);
-      last.children.push(child);
-      stack.push({ indent, list: child });
-    } else {
-      while (stack.length > 1 && indent < stack[stack.length - 1].indent) stack.pop();
+    if (!m && last) {
+      const below = last.children.at(-1);
+      if (below?.kind === "code") last.children.push({ kind: "paragraph", text: line.trim() });
+      else if (below?.kind === "paragraph") below.text = joinLines([below.text, line.trim()]);
+      else last.text = joinLines([last.text, line.trim()]);
     }
-    last = { text: m[3], children: [] };
-    stack[stack.length - 1].list.items.push(last);
+    i++;
   }
   return root;
 }
@@ -183,12 +217,10 @@ export function parse(md: string): Doc {
       i++;
       continue;
     }
-    if (s.startsWith("```")) {
-      const buf: string[] = [];
-      i++;
-      while (i < n && !lines[i].trim().startsWith("```")) buf.push(lines[i++]);
-      i++;
-      cur.push({ kind: "code", text: buf.join("\n") });
+    if (s.startsWith(FENCE)) {
+      const { text, next } = readFence(lines, i, line.indexOf(FENCE));
+      i = next;
+      cur.push({ kind: "code", text });
       expectLead = false;
       continue;
     }
@@ -233,7 +265,12 @@ export function parse(md: string): Doc {
     }
     if (LIST_ITEM.test(line)) {
       const buf: string[] = [];
-      while (i < n && lines[i].trim() && (LIST_ITEM.test(lines[i]) || /^[ \t]/.test(lines[i]))) buf.push(lines[i++]);
+      while (i < n && lines[i].trim() && (LIST_ITEM.test(lines[i]) || /^[ \t]/.test(lines[i]))) {
+        // コードの中の空行や、字下げのない行で、箇条書きを終わらせない
+        const next = opensFence(lines[i]) ? readFence(lines, i, 0).next : i + 1;
+        buf.push(...lines.slice(i, next));
+        i = next;
+      }
       if (inSources) {
         // 出典の番号は、字下げのない項目だけを数える（research-report の check_report.py と同じ数え方）
         const items = buf

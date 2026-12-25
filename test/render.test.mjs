@@ -287,6 +287,29 @@ describe("原稿の読み方", () => {
     assert.ok(out.includes("<code>1.a\n2.b</code>"));
   });
 
+  test("箇条書きの項目の中のコードブロックは、改行を保ったコードとして項目の中に置く", () => {
+    const md = "# 題\n\n## 手順\n\n1. 入れる\n   ```bash\n   npm ci\n\n     # 字下げ\n   - x\n   ```\n   終わるまで待つ\n2. 動かす\n";
+    const html = render(md, "--theme", "html");
+    assert.ok(html.includes("<ol><li>入れる<pre><code>npm ci\n\n  # 字下げ\n- x</code></pre><p>終わるまで待つ</p></li><li>動かす</li></ol>"));
+    assert.ok(render(md, "--theme", "dads").includes("<li>入れる<pre><code>npm ci\n"));
+    assert.match(render(md), /<li>入れる<pre class="[^"]*"><code>npm ci\n/);
+  });
+
+  test("入れ子の箇条書きのコードブロックは、字下げが合う項目に付ける", () => {
+    const out = render("# 題\n\n## 節\n\n- 親\n  - 子\n    ```\n    a\n    ```\n  ```\n  b\n  ```\n- 次\n", "--theme", "html");
+    assert.ok(out.includes("<ul><li>親<ul><li>子<pre><code>a</code></pre></li></ul><pre><code>b</code></pre></li><li>次</li></ul>"));
+  });
+
+  test("箇条書きの記号と同じ行で始まるコードブロックも、閉じるところまでをコードにする", () => {
+    const out = render("# 題\n\n## 節\n\n- ```\n  a\n  ```\n- 次\n\n段落\n", "--theme", "html");
+    assert.ok(out.includes("<ul><li><pre><code>a</code></pre></li><li>次</li></ul><p>段落</p>"));
+  });
+
+  test("空行のあとの字下げしたコードブロックは、``` と同じ深さまでの字下げを取り除く", () => {
+    const out = render("# 題\n\n## 節\n\n1. a\n\n   ```\n   if x:\n       y\n   ```\n\n2. b\n", "--theme", "html");
+    assert.ok(out.includes('</ol><pre><code>if x:\n    y</code></pre><ol start="2">'));
+  });
+
   test("段落の直後の行の案内のコメントと区切り線を、本文に出さない", () => {
     const out = render("# 題\n\n## 節\n\n段落1\n<!-- 案内\n2行目 -->\n段落2\n---\n段落3\n***\n", "--theme", "html");
     assert.ok(out.includes("</h2><p>段落1</p><p>段落2</p><hr/><p>段落3</p><hr/></section>"));

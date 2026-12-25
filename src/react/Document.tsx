@@ -60,7 +60,7 @@ function ListView({ list }: { list: List }) {
         <c.ListItem key={k}>
           <Inline text={item.text} />
           {item.children.map((child, j) => (
-            <ListView key={j} list={child} />
+            <BlockView key={j} block={child} />
           ))}
         </c.ListItem>
       ))}
