@@ -25,7 +25,7 @@ flowchart LR
 | `src/react/` | React、`core/` | テーマの決まり（`Theme`）と、文書の組み立て |
 | `src/themes/*/` | React、`react/`、各UIライブラリ | 見た目のすべて（部品、クラス、CSS、ページの外枠） |
 
-`@knk1313/plain-ui`を読むのは`src/themes/plain-ui/`だけである。`npm run check:deps`で確かめる。
+`@knk1313/plain-ui`を読むのは`src/themes/plain-ui/`だけである。`npm run check:deps`で確かめる。版は、GitHub Actions（`update-plain-ui.yml`）が毎日、検査を通してから最新に上げる。スキルに置いた`render.mjs`は変わらないので、作り直すまで前の版のままになる。
 
 ```
 md-renderer/
