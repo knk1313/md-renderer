@@ -13,7 +13,8 @@ export interface List {
 
 export interface ListItem {
   text: string;
-  children: List[];
+  /** 項目の文の下に置くもの。入れ子の箇条書き、コード、コードのあとに続く文を、書いた順に持つ */
+  children: Extract<Block, { kind: "list" | "code" | "paragraph" }>[];
 }
 
 export interface Source {
